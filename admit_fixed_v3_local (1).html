@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admit Card - Barkate Haram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+  <style>
+    body {font-family:'Poppins',sans-serif;background:#f9f9f9;margin:0;padding:0;text-align:center;}
+    h1 {margin:20px 0;font-size:28px;color:#0f5132;}
+    .search-box {margin:20px auto;max-width:400px;}
+    input {padding:10px;width:70%;border:1px solid #ccc;border-radius:8px;}
+    button {padding:10px 15px;border:none;border-radius:8px;background:goldenrod;color:#fff;font-weight:600;cursor:pointer;}
+    button:hover {background:#d4af37;}
+    .card {margin:20px auto;max-width:850px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,0.1);}
+    .admit-card {width:100%;padding:20px;border:2px solid #333;border-radius:12px;box-sizing:border-box;text-align:left;background:#fff;}
+    .admit-card h2 {text-align:center;margin-bottom:20px;color:#222;}
+    .details {margin-bottom:20px;}
+    .details p {margin:6px 0;font-size:15px;}
+    .sign-box {text-align:right;margin-top:30px;}
+    .sign-box img {width:120px;height:auto;border:1px solid #555;padding:5px;}
+  </style>
+</head>
+<body>
+  <h1>Generate Admit Card</h1>
+  <div class="search-box">
+    <input type="text" id="regNo" placeholder="Enter Registration Number">
+    <button onclick="generateAdmit()">Search</button>
+  </div>
+  <div id="admitContainer" class="card" style="display:none;">
+    <div id="admitContent" class="admit-card"></div>
+    <button style="margin-top:15px;" onclick="downloadPDF()">Download Admit Card (PDF)</button>
+  </div>
+
+  <script>
+    function generateAdmit(){
+      const reg = document.getElementById('regNo').value.trim();
+      if(!reg){alert("Please enter Registration Number");return;}
+      // Example student
+      const student = {
+        name:"Tayyaba Fatima",
+        father:"Mufti Shamshad Ahmad Chaturvedi",
+        course:"Dars-E-Nizami - Rabiya (Online)",
+        examDate:"Not Decided Yet - Stay Tuned",
+      };
+
+      let html = `
+        <h2>Barkate Haram - Admit Card</h2>
+        <div class="details">
+          <p><strong>Student Name:</strong> ${student.name}</p>
+          <p><strong>Father Name:</strong> ${student.father}</p>
+          <p><strong>Course/Class:</strong> ${student.course}</p>
+          <p><strong>Registration No:</strong> ${reg}</p>
+          <p><strong>Exam Date:</strong> ${student.examDate}</p>
+        </div>
+        <div class="sign-box">
+          <p>Signature:</p>
+          <div style="border:1px solid #555;width:120px;height:60px;display:inline-block;"></div>
+        </div>
+      `;
+
+      document.getElementById('admitContent').innerHTML = html;
+      document.getElementById('admitContainer').style.display="block";
+    }
+
+    function downloadPDF(){
+      const element = document.getElementById('admitContent');
+
+      const opt = {
+        margin: 0.5,
+        filename: 'AdmitCard.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).toPdf().get('pdf').then(function (pdf) {
+        // ✅ Fixed header banner
+        const img = new Image();
+        img.src = "logo.png"; // 👈 yahan apna local logo rakhna
+        img.onload = function() {
+          pdf.addImage(img, 'PNG', 70, 10, 120, 30); 
+          pdf.save('AdmitCard.pdf');
+        };
+      });
+    }
+  </script>
+</body>
+</html>
